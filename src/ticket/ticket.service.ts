@@ -395,7 +395,7 @@ export class TicketService {
   }
 
   async getDashboardStats(): Promise<{
-    averageResponseTime: string | null;
+    averageResponseTime: string;
     openTickets: number;
     resolvedTickets: number;
   }> {
@@ -407,15 +407,12 @@ export class TicketService {
         await this.ticketRepository.getCountResolvedTickets();
 
       // Convert average seconds to HH:mm:ss format
-      let averageResponseTime: string | null = null;
-      if (averageSeconds !== null) {
-        const hours = Math.floor(averageSeconds / 3600);
-        const minutes = Math.floor((averageSeconds % 3600) / 60);
-        const seconds = averageSeconds % 60;
-        averageResponseTime = `${hours.toString().padStart(2, '0')}:${minutes
-          .toString()
-          .padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-      }
+      const hours = Math.floor(averageSeconds / 3600);
+      const minutes = Math.floor((averageSeconds % 3600) / 60);
+      const seconds = averageSeconds % 60;
+      const averageResponseTime = `${hours.toString().padStart(2, '0')}:${minutes
+        .toString()
+        .padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 
       return {
         averageResponseTime,

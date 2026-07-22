@@ -11,6 +11,8 @@ export const ticketQueries = {
       piece_jointe LONGTEXT,
       customer_id INT,
       status ENUM('Ouvert', 'Fermé', 'En Attente', 'En Cours') DEFAULT 'Ouvert',
+      timer_started_at DATETIME,
+      timer_ended_at DATETIME,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       FOREIGN KEY (customer_id) REFERENCES customers(id),
@@ -44,8 +46,8 @@ export const ticketQueries = {
   `,
 
   CREATE_TICKET: `
-    INSERT INTO tickets (poste, type, priorite, impact, sujet, description, piece_jointe,customer_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO tickets (poste, type, priorite, impact, sujet, description, piece_jointe, customer_id, timer_started_at, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `,
 
   UPDATE_TICKET: `
@@ -72,7 +74,7 @@ export const ticketQueries = {
 
   UPDATE_TICKET_TIMER: `
     UPDATE tickets
-    SET updated_at = CURRENT_TIMESTAMP
+    SET timer_started_at = ?, timer_ended_at = ?, status = ?, updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `,
 
@@ -85,6 +87,10 @@ export const ticketQueries = {
   `,
 
   GET_AVERAGE_RESPONSE_TIME: `
-    SELECT AVG(TIMESTAMPDIFF(HOUR, created_at, updated_at)) as average_seconds FROM tickets WHERE status = 'Fermé'
+    SELECT AVG(
+      TIMESTAMPDIFF(SECOND, timer_started_at, COALESCE(timer_ended_at, NOW()))
+    ) as average_seconds
+    FROM tickets
+    WHERE timer_started_at IS NOT NULL
   `,
 };

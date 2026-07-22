@@ -28,7 +28,7 @@ export interface ITicketRepository {
   delete(id: number): Promise<void>;
   getCountOpenTickets(): Promise<number>;
   getCountResolvedTickets(): Promise<number>;
-  getAverageResponseTime(): Promise<number | null>;
+  getAverageResponseTime(): Promise<number>;
 }
 
 @Injectable()
@@ -184,7 +184,7 @@ export class TicketRepository implements ITicketRepository {
     return result && result.length > 0 ? result[0].total : 0;
   }
 
-  async getAverageResponseTime(): Promise<number | null> {
+  async getAverageResponseTime(): Promise<number> {
     const result: any[] = await this.databaseService.executeQuery(
       ticketQueries.GET_AVERAGE_RESPONSE_TIME,
       [],
@@ -192,6 +192,6 @@ export class TicketRepository implements ITicketRepository {
 
     return result && result.length > 0 && result[0].average_seconds
       ? Math.round(result[0].average_seconds)
-      : null;
+      : 0;
   }
 }
